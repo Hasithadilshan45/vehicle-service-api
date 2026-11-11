@@ -29,7 +29,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
@@ -45,6 +45,13 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
           mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar
+          -Dsonar.projectKey=hasithadilshan12_vehicle-service-api
+          -Dsonar.organization=hasithadilshan12
+          -Dsonar.projectName=vehicle-service-api
+          -Dsonar.sources=src/main/java
+          -Dsonar.java.binaries=target/classes
+          -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+          -Dsonar.qualitygate.wait=true
 
       # 3. Container packaging (tagged with the Git commit SHA)
       - name: Build container image
