@@ -20,7 +20,7 @@ env:
 jobs:
   build-scan-push:
     name: Build, Scan & Push
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout source
@@ -43,7 +43,8 @@ jobs:
       - name: SonarCloud scan
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: mvn -B sonar:sonar
+        run: >
+          mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar
 
       # 3. Container packaging (tagged with the Git commit SHA)
       - name: Build container image
