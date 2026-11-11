@@ -15,6 +15,7 @@ spring:
       # Lab only. Production should use Flyway/Liquibase migrations.
       ddl-auto: update
     show-sql: false
+    open-in-view: false
 
 management:
   endpoints:
