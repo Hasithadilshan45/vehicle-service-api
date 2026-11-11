@@ -1,0 +1,10 @@
+target/
+.git/
+.github/
+.vscode/
+.idea/
+*.md
+HELP.md
+mvnw
+mvnw.cmd
+.mvn/
