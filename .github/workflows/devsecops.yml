@@ -45,7 +45,7 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
           mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar
-          -Dsonar.projectKey=hasithadilshan45_vehicle-service-api
+          -Dsonar.projectKey=Hasithadilshan45_vehicle-service-api
           -Dsonar.organization=hasithadilshan45
           -Dsonar.projectName=vehicle-service-api
           -Dsonar.sources=src/main/java
