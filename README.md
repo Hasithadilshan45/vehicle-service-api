@@ -68,3 +68,41 @@ The container runs as the unprivileged `app` user (see `Dockerfile`).
 3. Docker image build tagged with the commit SHA
 4. Trivy scan — fails on unhandled CRITICAL vulnerabilities
 5. Push the validated image to Amazon ECR
+
+## Deployment (EC2 Docker host)
+
+The pipeline delivers an immutable image (commit SHA tag) to ECR; deployment is a
+controlled manual step on the EC2 instance:
+
+```bash
+aws ecr get-login-password --region ap-southeast-2 \
+  | docker login --username AWS --password-stdin <ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com
+
+docker pull <ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/vehicle-service-api:<SHA>
+
+docker run -d --name vehicle-api --restart unless-stopped -p 8080:8080 \
+  -e DB_URL="jdbc:postgresql://<RDS_ENDPOINT>:5432/vehicle_service_db?sslmode=require" \
+  -e DB_USERNAME=postgres \
+  -e DB_PASSWORD=<password> \
+  <ACCOUNT_ID>.dkr.ecr.ap-southeast-2.amazonaws.com/vehicle-service-api:<SHA>
+```
+
+The EC2 instance has no static AWS credentials: it uses the IAM role
+`vehicle-ec2-ecr-read` (instance profile, `AmazonEC2ContainerRegistryReadOnly`).
+
+## FinOps — cost control and teardown
+
+- Zero-spend guardrails: AWS Budgets ($1 monthly + zero-spend), MFA on root,
+  Free-plan account (no card charges), region pinned to `ap-southeast-2`.
+- The environment is built, verified and then destroyed: compute and storage are the
+  only chargeable layers (see the FinOps section of the report).
+- `scripts/teardown.sh` removes every chargeable resource (EC2, RDS, orphan EBS,
+  ECR images). The zero-cost network layer (VPC, subnets, IGW, route tables,
+  security groups) is kept so the stack can be rebuilt for the live demo:
+
+```bash
+AWS_REGION=ap-southeast-2 ./scripts/teardown.sh
+
+# wipe the network layer too
+DELETE_NETWORK=true AWS_REGION=ap-southeast-2 ./scripts/teardown.sh
+```
